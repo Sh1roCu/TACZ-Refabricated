@@ -152,7 +152,7 @@ public class GunDisplayCaseBlock extends BaseEntityBlock implements IPistonPushR
         }
         boolean holdingGun = held.getItem() instanceof IGun;
         if (player.isShiftKeyDown()) {
-            if (player.getMainHandItem().getItem() instanceof IGun) {
+            if (hand != InteractionHand.MAIN_HAND || !held.isEmpty()) {
                 return InteractionResult.PASS;
             }
             toggleLockFromInteraction(level, pos, state);
