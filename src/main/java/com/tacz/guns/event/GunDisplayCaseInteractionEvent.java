@@ -1,6 +1,5 @@
 package com.tacz.guns.event;
 
-import com.tacz.guns.api.item.IGun;
 import com.tacz.guns.block.GunDisplayCaseBlock;
 import com.tacz.guns.block.GunDisplayCaseSlotHelper;
 import com.tacz.guns.block.entity.GunDisplayCaseBlockEntity;
@@ -19,29 +18,23 @@ import net.minecraft.world.phys.HitResult;
 
 public class GunDisplayCaseInteractionEvent {
     public static InteractionResult onRightClickBlock(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        if (hand != InteractionHand.MAIN_HAND) {
-            return InteractionResult.PASS;
-        }
-        if (!player.isShiftKeyDown() || player.getMainHandItem().getItem() instanceof IGun) {
-            return InteractionResult.PASS;
-        }
-        if (!(player.getOffhandItem().getItem() instanceof IGun)) {
-            return InteractionResult.PASS;
-        }
-        BlockPos pos = hitResult.getBlockPos();
-        BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof GunDisplayCaseBlock displayCaseBlock)) {
-            return InteractionResult.PASS;
-        }
-
-        InteractionResult result = InteractionResult.PASS;
-
-//        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-//        event.setCanceled(true);
-        result = InteractionResult.sidedSuccess(level.isClientSide());
-        displayCaseBlock.toggleLockFromInteraction(level, pos, state);
-
-        return result;
+//        if (hand != InteractionHand.MAIN_HAND) {
+//            return InteractionResult.PASS;
+//        }
+//        Player player = event.getEntity();
+//        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()) {
+//            return InteractionResult.PASS;
+//        }
+////        if (event.getUseBlock() != TriState.DEFAULT) {
+////            return InteractionResult.PASS;
+////        }
+//        BlockPos pos = hitResult.getBlockPos();
+//        BlockState state = level.getBlockState(pos);
+//        if (!(state.getBlock() instanceof GunDisplayCaseBlock)) {
+//            return InteractionResult.PASS;
+//        }
+//        // event.setUseBlock(TriState.TRUE);
+        return InteractionResult.PASS;
     }
 
     public static InteractionResult onLeftClickBlock(Player player, Level level, InteractionHand hand, BlockPos pos, Direction direction) {
@@ -65,11 +58,11 @@ public class GunDisplayCaseInteractionEvent {
             return InteractionResult.PASS;
         }
 
-        InteractionResult result = InteractionResult.PASS;
+        InteractionResult result;
         // event.setCanceled(true);
         result = InteractionResult.FAIL;
         if (level.isClientSide()) {
-            result = InteractionResult.SUCCESS;
+            result = InteractionResult.PASS;
         }
         boolean shouldDrop = !player.isCreative() || player.isShiftKeyDown();
         if (!level.isClientSide() && (shouldDrop ? displayCase.dropItem(slot) : displayCase.removeItem(slot))) {
