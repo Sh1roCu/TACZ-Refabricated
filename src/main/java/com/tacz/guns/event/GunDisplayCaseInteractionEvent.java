@@ -18,22 +18,24 @@ import net.minecraft.world.phys.HitResult;
 
 public class GunDisplayCaseInteractionEvent {
     public static InteractionResult onRightClickBlock(Player player, Level level, InteractionHand hand, BlockHitResult hitResult) {
-        if (hand != InteractionHand.MAIN_HAND) {
-            return InteractionResult.PASS;
-        }
-        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()) {
-            return InteractionResult.PASS;
-        }
-//        if (event.getUseBlock() != Event.Result.DEFAULT) {
+//        if (hand != InteractionHand.MAIN_HAND) {
 //            return InteractionResult.PASS;
 //        }
-        BlockPos pos = hitResult.getBlockPos();
-        BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof GunDisplayCaseBlock)) {
-            return InteractionResult.PASS;
-        }
-        // event.setUseBlock(Event.Result.ALLOW);
-        return InteractionResult.SUCCESS;
+//        if (!player.isShiftKeyDown() || !player.getMainHandItem().isEmpty()) {
+//            return InteractionResult.PASS;
+//        }
+////        if (event.getUseBlock() != Event.Result.DEFAULT) {
+////            return InteractionResult.PASS;
+////        }
+//        BlockPos pos = hitResult.getBlockPos();
+//        BlockState state = level.getBlockState(pos);
+//        if (!(state.getBlock() instanceof GunDisplayCaseBlock)) {
+//            return InteractionResult.PASS;
+//        }
+//        // event.setUseBlock(Event.Result.ALLOW);
+//        return InteractionResult.PASS;
+
+        return InteractionResult.PASS;
     }
 
     public static InteractionResult onLeftClickBlock(Player player, Level level, InteractionHand hand, BlockPos pos, Direction direction) {
@@ -57,11 +59,11 @@ public class GunDisplayCaseInteractionEvent {
             return InteractionResult.PASS;
         }
 
-        InteractionResult result = InteractionResult.PASS;
+        InteractionResult result;
         // event.setCanceled(true);
         result = InteractionResult.FAIL;
         if (level.isClientSide()) {
-            result = InteractionResult.SUCCESS;
+            result = InteractionResult.PASS;
         }
         boolean shouldDrop = !player.isCreative() || player.isShiftKeyDown();
         if (!level.isClientSide() && (shouldDrop ? displayCase.dropItem(slot) : displayCase.removeItem(slot))) {

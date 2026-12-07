@@ -40,9 +40,12 @@ public class GunPegboardInteractionEvent {
             return InteractionResult.PASS;
         }
 
-        InteractionResult result = InteractionResult.PASS;
+        InteractionResult result;
         // event.setCanceled(true);
         result = InteractionResult.FAIL;
+        if (level.isClientSide()) {
+            result = InteractionResult.PASS;
+        }
         boolean shouldDrop = !player.isCreative() || player.isShiftKeyDown();
         if (!level.isClientSide() && (shouldDrop ? pegboard.dropItem(slot) : pegboard.removeItem(slot))) {
             level.playSound(null, pos, SoundEvents.ITEM_FRAME_REMOVE_ITEM, SoundSource.BLOCKS, 1.0F, 1.0F);
