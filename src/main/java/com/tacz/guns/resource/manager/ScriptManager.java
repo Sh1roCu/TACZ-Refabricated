@@ -10,7 +10,6 @@ import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
-import org.apache.logging.log4j.MarkerManager;
 import org.jetbrains.annotations.NotNull;
 import org.luaj.vm2.*;
 import org.luaj.vm2.compiler.LuaC;
@@ -21,6 +20,7 @@ import org.luaj.vm2.lib.TableLib;
 import org.luaj.vm2.lib.jse.JseMathLib;
 import org.luaj.vm2.lib.jse.JseStringLib;
 import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class ScriptManager extends SimplePreparableReloadListener<Map<ResourceLocation, Supplier<LuaTable>>> implements IdentifiableResourceReloadListener {
-    private static final Marker MARKER = MarkerManager.getMarker("ScriptLoader");
+    private static final Marker MARKER = MarkerFactory.getMarker("ScriptLoader");
     private volatile Map<ResourceLocation, LuaTable> scriptMap = Map.of();
     private final FileToIdConverter fileToIdConverter;
     private final List<LuaLibrary> libraries;
