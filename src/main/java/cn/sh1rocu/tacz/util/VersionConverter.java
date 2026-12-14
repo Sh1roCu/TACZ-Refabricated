@@ -14,37 +14,63 @@ public final class VersionConverter {
     }
 
     private static final Pattern SPLIT = Pattern.compile("(?<=[\\])]),\\s*(?=[\\[(])");
+
     private static final Pattern INTERVAL = Pattern.compile(
-            "([\\[(])\\s*([^,]*?)\\s*(?:(,)\\s*([^,]*?))?\\s*([\\])])");
+            "^([\\[(])\\s*([^,\\[\\]()\\s]*)\\s*(?:(,)\\s*([^,\\[\\]()\\s]*))?\\s*([\\])])$");
+
+    private static final Pattern BARE = Pattern.compile("^[^,\\[\\]()\\s]+$");
 
     public static List<String> toList(String range) {
+        if (range == null || range.isBlank()) {
+            throw new IllegalArgumentException("Empty version range");
+        }
         List<String> out = new ArrayList<>();
         for (String part : SPLIT.split(range.trim())) {
-            part = part.trim();
-            Matcher m = INTERVAL.matcher(part);
-            if (!m.matches()) {
-                out.add(">=" + part);
-                continue;
+            String converted = convert(part.trim(), range);
+            if (converted.equals("*")) {
+                return List.of("*");
             }
-            String lo = m.group(2), hi = m.group(4);
-            if (m.group(3) == null) {
-                if (m.group(1).equals("[") && m.group(5).equals("]")) {
-                    out.add(">=" + lo + " <=" + lo);
-                } else {
-                    out.add(lo);
-                }
-                continue;
+            if (!out.contains(converted)) {
+                out.add(converted);
             }
-            List<String> conds = new ArrayList<>();
-            if (!lo.isEmpty()) conds.add((m.group(1).equals("[") ? ">=" : ">") + lo);
-            if (!hi.isEmpty()) conds.add((m.group(5).equals("]") ? "<=" : "<") + hi);
-            out.add(conds.isEmpty() ? "*" : String.join(" ", conds));
         }
         return out;
     }
 
-    public static String toString(String range) {
-        return String.join(" ", toList(range));
-    }
+    private static String convert(String part, String whole) {
+        Matcher m = INTERVAL.matcher(part);
+        if (!m.matches()) {
+            if (BARE.matcher(part).matches()) {
+                return ">=" + part;
+            }
+            throw new IllegalArgumentException("Invalid version range: " + whole);
+        }
 
+        boolean loInclusive = m.group(1).equals("[");
+        boolean hiInclusive = m.group(5).equals("]");
+        String lo = m.group(2);
+
+        if (m.group(3) == null) {
+            if (lo.isEmpty() || !loInclusive || !hiInclusive) {
+                throw new IllegalArgumentException("Invalid version range: " + whole);
+            }
+            return lo;
+        }
+
+        String hi = m.group(4);
+        if (lo.isEmpty() && hi.isEmpty()) {
+            return "*";
+        }
+        if (!lo.isEmpty() && lo.equals(hi)) {
+            if (loInclusive && hiInclusive) {
+                return lo;
+            }
+            throw new IllegalArgumentException("Empty version range: " + whole);
+        }
+
+        List<String> conds = new ArrayList<>(2);
+        if (!lo.isEmpty()) conds.add((loInclusive ? ">=" : ">") + lo);
+        if (!hi.isEmpty()) conds.add((hiInclusive ? "<=" : "<") + hi);
+        return String.join(" ", conds);
+    }
 }
