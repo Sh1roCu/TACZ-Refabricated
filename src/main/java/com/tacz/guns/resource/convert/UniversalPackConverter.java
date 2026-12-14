@@ -189,8 +189,9 @@ public final class UniversalPackConverter {
                 continue;
             }
             String installed = installedVersions.get(dependency.getKey());
-            VersionPredicate range = VersionPredicate.parse(VersionConverter.toString(dependency.getValue().getAsString()));
-            if (installed == null || !range.test(Version.parse(installed))) {
+            Collection<VersionPredicate> range = VersionPredicate.parse(VersionConverter.toList(dependency.getValue().getAsString()));
+            Version parsed = Version.parse(installed);
+            if (installed == null || range.stream().noneMatch(pre->pre.test(parsed))) {
                 plan.error("gunpack.meta.json", "$.dependencies." + dependency.getKey(), "DEPENDENCY", "Dependency is unavailable or incompatible on 1.21.1");
             }
         }

@@ -44,7 +44,7 @@ public final class GunPackOverlayResolver {
             throw new IllegalArgumentException("Missing Minecraft version range");
         }
         try {
-            VersionPredicate range = VersionPredicate.parse(VersionConverter.toString(specification));
+            Collection<VersionPredicate> range = VersionPredicate.parse(VersionConverter.toList(specification));
 //            // Maven's bare version is a recommendation, not a constraint.
 //            if (!range.hasRestrictions()) {
 //                throw new IllegalArgumentException("Use an explicit Minecraft range, e.g. [1.21.1]: " + specification);
@@ -52,7 +52,8 @@ public final class GunPackOverlayResolver {
 //            if (!version.matches("\\d+\\.\\d+(?:\\.\\d+)?")) {
 //                return specification.equals("[" + version + "]");
 //            }
-            return range.test(Version.parse(version));
+            Version v = Version.parse(version);
+            return range.stream().anyMatch(pre -> pre.test(v));
         } catch (VersionParsingException e) {
             throw new IllegalArgumentException("Invalid Minecraft version range: " + specification, e);
         }
